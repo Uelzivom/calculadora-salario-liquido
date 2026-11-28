@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contracheque — Calculadora de Salário Líquido 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1C2B2E;
+    --paper:#E9EDEA;
+    --paper-2:#F4F6F4;
+    --money:#2F6B4F;
+    --money-dark:#1F4E39;
+    --stamp:#A23B2E;
+    --muted:#5C6B6F;
+    --line:#C7CFC9;
+    --white:#FFFFFF;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(28,43,46,0.06) 1px, transparent 0);
+    background-size: 22px 22px;
+    color:var(--ink);
+    font-family:'IBM Plex Sans', sans-serif;
+    min-height:100vh;
+    padding: 48px 20px 80px;
+  }
+  .wrap{max-width: 880px; margin: 0 auto;}
+
+  header.page-head{
+    text-align:center;
+    margin-bottom: 36px;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  h1{
+    font-family:'Fraunces', serif;
+    font-weight: 600;
+    font-size: clamp(32px, 5vw, 48px);
+    margin: 0 0 8px;
+    letter-spacing: -0.01em;
+  }
+  .sub{
+    color: var(--muted);
+    font-size: 15px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .stub{
+    background: var(--white);
+    border-radius: 4px;
+    box-shadow: 0 1px 0 rgba(28,43,46,0.04), 0 20px 40px -24px rgba(28,43,46,0.35);
+    overflow: hidden;
+    position: relative;
+    border: 1px solid var(--line);
+  }
+  .stub-top{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+  @media (max-width: 680px){ .stub-top{ grid-template-columns: 1fr; } }
+
+  .panel{ padding: 32px 32px; }
+  .panel + .panel{ border-left: 1px dashed var(--line); }
+  @media (max-width: 680px){ .panel + .panel{ border-left:none; border-top:1px dashed var(--line); } }
+
+  .panel h2{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 20px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .panel h2::before{
+    content:"";
+    width:6px; height:6px; border-radius:50%;
+    background: var(--money);
+    display:inline-block;
+  }
+
+  .field{ margin-bottom: 18px; }
+  .field label{
+    display:block;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .money-input{
+    position:relative;
+  }
+  .money-input span{
+    position:absolute; left:14px; top:50%; transform:translateY(-50%);
+    font-family:'IBM Plex Mono', monospace;
+    color: var(--muted);
+    font-size:15px;
+  }
+  input[type=number], input[type=text]{
+    width:100%;
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 16px;
+    padding: 11px 12px 11px 34px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: var(--paper-2);
+    color: var(--ink);
+    outline: none;
+    transition: border-color .15s ease;
+  }
+  input[type=number]:focus, input[type=text]:focus{
+    border-color: var(--money);
+  }
+  .no-prefix{ padding-left:12px; }
+
+  .radio-row{
+    display:flex; flex-direction:column; gap:8px;
+    margin-bottom: 18px;
+  }
+  .radio-opt{
+    display:flex; align-items:flex-start; gap:10px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    cursor:pointer;
+    font-size: 13.5px;
+    background: var(--paper-2);
+  }
+  .radio-opt input{ margin-top: 2px; accent-color: var(--money); }
+  .radio-opt .opt-title{ font-weight:600; }
+  .radio-opt .opt-desc{ color: var(--muted); font-size:12.5px; margin-top:2px; }
+
+  .dep-row{ display:flex; align-items:center; gap:10px; }
+  .stepper{
+    display:flex; align-items:center; border:1px solid var(--line); border-radius:3px; overflow:hidden;
+  }
+  .stepper button{
+    width:36px; height:40px; border:none; background:var(--paper-2); color:var(--ink);
+    font-size:16px; cursor:pointer;
+  }
+  .stepper button:hover{ background: var(--line); }
+  .stepper input{
+    width:52px; text-align:center; border:none; border-left:1px solid var(--line); border-right:1px solid var(--line);
+    font-family:'IBM Plex Mono', monospace; font-size:15px; padding:11px 0; background:var(--white);
+  }
+
+  .pension-mode-btn{ background:var(--paper-2); color:var(--muted); }
+  .pension-mode-btn.active{ background:var(--money); color:var(--white); }
+
+  .calc-btn{
+    width:100%;
+    background: var(--ink);
+    color: var(--paper-2);
+    border:none;
+    padding: 14px;
+    border-radius: 3px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor:pointer;
+    margin-top: 6px;
+    transition: background .15s ease;
+  }
+  .calc-btn:hover{ background: var(--money-dark); }
+
+  /* tear line */
+  .tear{
+    position: relative;
+    height: 0;
+    border-top: 2px dashed var(--line);
+  }
+  .tear::before, .tear::after{
+    content:"";
+    position:absolute; top:-9px;
+    width:18px; height:18px; border-radius:50%;
+    background: var(--paper);
+    border:1px solid var(--line);
+  }
+  .tear::before{ left:-9px; }
+  .tear::after{ right:-9px; }
+
+  .result{
+    padding: 32px;
+    background: var(--paper-2);
+  }
+  .result h2{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 18px;
+  }
+  .line-item{
+    display:flex; justify-content:space-between; align-items:baseline;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 14.5px;
+  }
+  .line-item .label{ color: var(--ink); }
+  .line-item .label small{ display:block; color:var(--muted); font-size:11.5px; margin-top:2px; }
+  .line-item .value{ font-family:'IBM Plex Mono', monospace; }
+  .line-item.deduction .value{ color: var(--stamp); }
+  .line-item.total{
+    border-bottom:none;
+    padding-top: 16px;
+    align-items:center;
+  }
+  .line-item.total .label{ font-weight:600; font-size:15px; }
+  .line-item.total .value{ font-size: 26px; font-weight:600; color: var(--money-dark); }
+
+  .stamp-wrap{
+    display:flex; justify-content:center; margin: 22px 0 4px;
+  }
+  .stamp{
+    width: 128px; height:128px; border-radius:50%;
+    border: 3px solid var(--stamp);
+    color: var(--stamp);
+    display:flex; align-items:center; justify-content:center;
+    text-align:center;
+    font-family:'IBM Plex Mono', monospace;
+    transform: rotate(-9deg);
+    opacity:0;
+    transition: opacity .3s ease, transform .3s ease;
+    position:relative;
+  }
+  .stamp::before{
+    content:"";
+    position:absolute; inset:6px;
+    border: 1px solid var(--stamp);
+    border-radius:50%;
+  }
+  .stamp.show{ opacity:0.92; transform: rotate(-9deg) scale(1); }
+  .stamp span{
+    display:block; font-size:10px; letter-spacing:0.12em; line-height:1.5;
+  }
+
+  .fgts-note{
+    margin-top: 22px;
+    padding: 14px 16px;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height:1.5;
+  }
+  .fgts-note b{ color: var(--ink); }
+
+  footer{
+    text-align:center;
+    margin-top: 28px;
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height:1.6;
+  }
+
+  .tabs{
+    display:flex;
+    gap:8px;
+    margin: 0 0 20px;
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 4px;
+  }
+  .tab-btn{
+    flex:1;
+    padding: 12px;
+    border:none;
+    background: transparent;
+    color: var(--muted);
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor:pointer;
+    border-radius: 3px;
+    transition: background .15s ease, color .15s ease;
+  }
+  .tab-btn.active{
+    background: var(--ink);
+    color: var(--white);
+  }
+  .tab-content{ display:none; }
+  .tab-content.active{ display:block; }
+
+  .provisions-note{
+    font-size:12.5px; color:var(--muted); line-height:1.6; margin: 4px 0 16px;
+  }
+
+  .compare-wrap{
+    margin-top: 24px;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .compare-head{
+    padding: 20px 32px 4px;
+  }
+  .compare-cols{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  @media (max-width: 680px){ .compare-cols{ grid-template-columns: 1fr; } }
+  .compare-col{ padding: 24px 32px; }
+  .compare-col + .compare-col{ border-left: 1px dashed var(--line); }
+  @media (max-width: 680px){ .compare-col + .compare-col{ border-left:none; border-top:1px dashed var(--line); } }
+  .compare-col-label{
+    font-family:'IBM Plex Mono', monospace; font-size:11.5px; letter-spacing:0.12em; text-transform:uppercase; color:var(--muted); margin-bottom:8px;
+  }
+  .compare-col-value{
+    font-family:'IBM Plex Mono', monospace; font-size: 30px; font-weight:600; color: var(--money-dark);
+  }
+  .compare-col-sub{ font-size:12px; color:var(--muted); margin-top:6px; }
+  .compare-verdict{
+    padding: 16px 32px 28px;
+    font-size: 13.5px;
+    color: var(--ink);
+    border-top: 1px dashed var(--line);
+    margin-top: 4px;
+  }
+  .compare-verdict b{ color: var(--money-dark); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page-head">
+    <div class="eyebrow">Tabelas INSS &amp; IRRF 2026</div>
+    <h1>Quanto sobra do seu salário?</h1>
+    <p class="sub">Preencha o salário bruto e veja o desconto do INSS, do Imposto de Renda e o valor líquido que cai na conta — como um contracheque.</p>
+  </header>
+
+  <div class="tabs">
+    <button type="button" class="tab-btn active" id="tabBtnClt">CLT</button>
+    <button type="button" class="tab-btn" id="tabBtnPj">PJ (Autônomo)</button>
+  </div>
+
+  <div id="cltTabContent" class="tab-content active">
+  <div class="stub">
+    <div class="stub-top">
+      <div class="panel">
+        <h2>Dados do salário</h2>
+
+        <div class="field">
+          <label for="gross">Salário bruto mensal</label>
+          <div class="money-input">
+            <span>R$</span>
+            <input type="number" id="gross" min="0" step="0.01" placeholder="0,00" value="3500">
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Dependentes (para IR)</label>
+          <div class="dep-row">
+            <div class="stepper">
+              <button type="button" id="depDown">−</button>
+              <input type="text" id="dependents" value="0" readonly>
+              <button type="button" id="depUp">+</button>
+            </div>
+            <span style="font-size:12.5px; color:var(--muted);">R$ 189,59 de dedução por dependente</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="pension">Previdência privada (PGBL) — desconto em folha</label>
+          <div style="display:flex; gap:8px;">
+            <div class="money-input" style="flex:1;">
+              <span id="pensionPrefix">R$</span>
+              <input type="number" id="pension" min="0" step="0.01" placeholder="0,00" value="0">
+            </div>
+            <div class="stepper" style="flex-shrink:0;">
+              <button type="button" class="pension-mode-btn active" id="pensionModeValue" data-mode="value" style="width:44px; height:44px; border:none; font-family:'IBM Plex Mono', monospace; font-size:13px; cursor:pointer;">R$</button>
+              <button type="button" class="pension-mode-btn" id="pensionModePercent" data-mode="percent" style="width:44px; height:44px; border:none; border-left:1px solid var(--line); font-family:'IBM Plex Mono', monospace; font-size:13px; cursor:pointer;">%</button>
+            </div>
+          </div>
+          <span style="font-size:12px; color:var(--muted); display:block; margin-top:5px;">Sai do salário líquido, mas não reduz o IR mensal — o PGBL só é dedutível na declaração anual.</span>
+        </div>
+
+        <div class="field">
+          <label for="vt">Vale-transporte — desconto em folha</label>
+          <div style="display:flex; gap:8px;">
+            <div class="money-input" style="flex:1;">
+              <span id="vtPrefix">R$</span>
+              <input type="number" id="vt" min="0" step="0.01" placeholder="0,00" value="0">
+            </div>
+            <div class="stepper" style="flex-shrink:0;">
+              <button type="button" class="pension-mode-btn active" id="vtModeValue" data-mode="value" style="width:44px; height:44px; border:none; font-family:'IBM Plex Mono', monospace; font-size:13px; cursor:pointer;">R$</button>
+              <button type="button" class="pension-mode-btn" id="vtModePercent" data-mode="percent" style="width:44px; height:44px; border:none; border-left:1px solid var(--line); font-family:'IBM Plex Mono', monospace; font-size:13px; cursor:pointer;">%</button>
+            </div>
+          </div>
+          <span style="font-size:12px; color:var(--muted); display:block; margin-top:5px;">Por lei, o desconto do VT é limitado a 6% do salário bruto.</span>
+        </div>
+
+        <div class="field">
+          <label for="other">Outros descontos (plano de saúde, adiantamentos, faltas...)</label>
+          <div style="display:flex; gap:8px;">
+            <div class="money-input" style="flex:1;">
+              <span id="otherPrefix">R$</span>
+              <input type="number" id="other" min="0" step="0.01" placeholder="0,00" value="0">
+            </div>
+            <div class="stepper" style="flex-shrink:0;">
+              <button type="button" class="pension-mode-btn active" id="otherModeValue" data-mode="value" style="width:44px; height:44px; border:none; font-family:'IBM Plex Mono', monospace; font-size:13px; cursor:pointer;">R$</button>
+              <button type="button" class="pension-mode-btn" id="otherModePercent" data-mode="percent" style="width:44px; height:44px; border:none; border-left:1px solid var(--line); font-family:'IBM Plex Mono', monospace; font-size:13px; cursor:pointer;">%</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Benefícios não tributáveis</h2>
+        <p style="font-size:12.5px; color:var(--muted); line-height:1.6; margin:0 0 16px;">
+          Vale-alimentação, vale-refeição e outros benefícios (gympass, auxílio home office etc.) normalmente não sofrem desconto de INSS/IR e não entram na conta do salário líquido — mas entram no seu orçamento mensal. Informe aqui só para ver o total recebido.
+        </p>
+
+        <div class="field">
+          <label for="foodBenefit">Vale-alimentação / vale-refeição</label>
+          <div class="money-input">
+            <span>R$</span>
+            <input type="number" id="foodBenefit" min="0" step="0.01" placeholder="0,00" value="0">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="otherBenefits">Outros benefícios (gympass, auxílios, etc.)</label>
+          <div class="money-input">
+            <span>R$</span>
+            <input type="number" id="otherBenefits" min="0" step="0.01" placeholder="0,00" value="0">
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Provisões (13º, 1/3 férias, PLR)</h2>
+        <p class="provisions-note">
+          Não caem na conta todo mês, mas fazem parte da sua remuneração real — úteis para comparar com um contrato PJ, que normalmente não tem nada disso.
+        </p>
+
+        <div class="field">
+          <label>Meses trabalhados no ano (13º proporcional)</label>
+          <div class="dep-row">
+            <div class="stepper">
+              <button type="button" id="monthsWorkedDown">−</button>
+              <input type="text" id="monthsWorked" value="12" readonly>
+              <button type="button" id="monthsWorkedUp">+</button>
+            </div>
+            <span style="font-size:12.5px; color:var(--muted);">1/12 do bruto por mês trabalhado</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="plrSalaries">PLR — quantos salários por ano</label>
+          <div class="money-input">
+            <span class="no-prefix" style="left:12px;"></span>
+            <input type="number" id="plrSalaries" min="0" step="0.1" placeholder="0" value="0" class="no-prefix">
+          </div>
+          <span style="font-size:12px; color:var(--muted); display:block; margin-top:5px;">Ex.: 1 = um salário de PLR por ano; 0,5 = meio salário. Varia por empresa.</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Como funciona</h2>
+        <p style="font-size:13.5px; color:var(--muted); line-height:1.7; margin-top:0;">
+          O INSS é descontado por faixas progressivas (7,5% a 14%), até o teto de R$ 8.475,55. Para calcular a base do IR, subtraímos do salário bruto o maior valor entre as <b>deduções legais (INSS + R$ 189,59 por dependente)</b> e o <b>desconto simplificado mensal (R$ 607,20)</b>. O INSS continua sendo descontado no cálculo do salário líquido em ambos os casos. Sobre essa base aplica-se a tabela do IR. Por fim, a <b>Lei 15.270/2025</b> aplica uma redução extra: até R$ 5.000 de bruto o imposto cai a praticamente zero; entre R$ 5.000,01 e R$ 7.350,00 a redução diminui aos poucos; acima de R$ 7.350,00 não há redução extra.
+        </p>
+        <table style="width:100%; border-collapse:collapse; font-family:'IBM Plex Mono', monospace; font-size:12px; margin-top:16px;">
+          <thead>
+            <tr style="border-bottom:1px solid var(--line); color:var(--muted); text-align:left;">
+              <th style="padding:6px 0; font-weight:500;">Faixa INSS</th>
+              <th style="padding:6px 0; font-weight:500; text-align:right;">Alíquota</th>
+            </tr>
+          </thead>
+          <tbody style="color:var(--ink);">
+            <tr><td style="padding:5px 0; border-bottom:1px solid var(--line);">Até 1.621,00</td><td style="text-align:right; padding:5px 0; border-bottom:1px solid var(--line);">7,5%</td></tr>
+            <tr><td style="padding:5px 0; border-bottom:1px solid var(--line);">1.621,01–2.902,84</td><td style="text-align:right; padding:5px 0; border-bottom:1px solid var(--line);">9%</td></tr>
+            <tr><td style="padding:5px 0; border-bottom:1px solid var(--line);">2.902,85–4.354,27</td><td style="text-align:right; padding:5px 0; border-bottom:1px solid var(--line);">12%</td></tr>
+            <tr><td style="padding:5px 0;">4.354,28–8.475,55</td><td style="text-align:right; padding:5px 0;">14%</td></tr>
+          </tbody>
+        </table>
+
+        <table style="width:100%; border-collapse:collapse; font-family:'IBM Plex Mono', monospace; font-size:12px; margin-top:20px;">
+          <thead>
+            <tr style="border-bottom:1px solid var(--line); color:var(--muted); text-align:left;">
+              <th style="padding:6px 0; font-weight:500;">Base do IRRF</th>
+              <th style="padding:6px 0; font-weight:500; text-align:right;">Alíquota</th>
+            </tr>
+          </thead>
+          <tbody style="color:var(--ink);">
+            <tr><td style="padding:5px 0; border-bottom:1px solid var(--line);">Até 2.428,80</td><td style="text-align:right; padding:5px 0; border-bottom:1px solid var(--line);">isento</td></tr>
+            <tr><td style="padding:5px 0; border-bottom:1px solid var(--line);">2.428,81–2.826,65</td><td style="text-align:right; padding:5px 0; border-bottom:1px solid var(--line);">7,5%</td></tr>
+            <tr><td style="padding:5px 0; border-bottom:1px solid var(--line);">2.826,66–3.751,05</td><td style="text-align:right; padding:5px 0; border-bottom:1px solid var(--line);">15%</td></tr>
+            <tr><td style="padding:5px 0; border-bottom:1px solid var(--line);">3.751,06–4.664,68</td><td style="text-align:right; padding:5px 0; border-bottom:1px solid var(--line);">22,5%</td></tr>
+            <tr><td style="padding:5px 0;">Acima de 4.664,68</td><td style="text-align:right; padding:5px 0;">27,5%</td></tr>
+          </tbody>
+        </table>
+        <p style="font-size:12px; color:var(--muted); line-height:1.6; margin-top:12px;">
+          Lei 15.270/2025: bruto até R$ 5.000 → imposto reduzido a praticamente zero. Entre R$ 5.000,01 e R$ 7.350,00 → redução parcial e decrescente. Acima de R$ 7.350,00 → sem redução extra.
+        </p>
+      </div>
+    </div>
+
+    <div style="padding: 0 32px 28px;">
+      <button class="calc-btn" id="calcBtn">Calcular salário líquido</button>
+    </div>
+
+    <div class="tear"></div>
+
+    <div class="result">
+      <h2>Resultado</h2>
+
+      <div class="line-item">
+        <div class="label">Salário bruto</div>
+        <div class="value" id="rGross">R$ 0,00</div>
+      </div>
+      <div class="line-item deduction">
+        <div class="label">INSS<small id="inssEffective">—</small></div>
+        <div class="value" id="rInss">− R$ 0,00</div>
+      </div>
+      <div class="line-item">
+        <div class="label">Base de cálculo do IRRF<small id="irBaseNote">—</small></div>
+        <div class="value" id="rIrBase" style="color:var(--muted);">R$ 0,00</div>
+      </div>
+      <div class="line-item deduction">
+        <div class="label">IRRF<small id="irNote">—</small></div>
+        <div class="value" id="rIr">− R$ 0,00</div>
+      </div>
+      <div class="line-item deduction">
+        <div class="label">Previdência privada (PGBL)<small id="pensionNote">—</small></div>
+        <div class="value" id="rPension">− R$ 0,00</div>
+      </div>
+      <div class="line-item deduction">
+        <div class="label">Vale-transporte<small id="vtNote">—</small></div>
+        <div class="value" id="rVt">− R$ 0,00</div>
+      </div>
+      <div class="line-item deduction">
+        <div class="label">Outros descontos<small id="otherNote">—</small></div>
+        <div class="value" id="rOther">− R$ 0,00</div>
+      </div>
+      <div class="line-item total">
+        <div class="label">Salário líquido</div>
+        <div class="value" id="rNet">R$ 0,00</div>
+      </div>
+
+      <div class="stamp-wrap">
+        <div class="stamp" id="stamp"><span>CONFERIDO<br>2026</span></div>
+      </div>
+
+      <div class="line-item" style="margin-top:14px; border-top:1px dashed var(--line); padding-top:16px;">
+        <div class="label">+ Benefícios não tributáveis</div>
+        <div class="value" id="rBenefits">R$ 0,00</div>
+      </div>
+      <div class="line-item total" style="padding-top:8px;">
+        <div class="label">Total recebido no mês</div>
+        <div class="value" id="rTotalReceived" style="font-size:20px;">R$ 0,00</div>
+      </div>
+
+      <div class="line-item" style="margin-top:14px; border-top:1px dashed var(--line); padding-top:16px;">
+        <div class="label">13º salário<small id="decimoNote">—</small></div>
+        <div class="value" id="rDecimo">R$ 0,00</div>
+      </div>
+      <div class="line-item">
+        <div class="label">1/3 de férias<small id="feriasNote">—</small></div>
+        <div class="value" id="rFerias">R$ 0,00</div>
+      </div>
+      <div class="line-item">
+        <div class="label">PLR (provisão)<small id="plrNote">—</small></div>
+        <div class="value" id="rPlr">R$ 0,00</div>
+      </div>
+      <div class="line-item total" style="padding-top:8px;">
+        <div class="label">Remuneração total mensal (com provisões)</div>
+        <div class="value" id="rGrandTotal" style="font-size:20px;">R$ 0,00</div>
+      </div>
+
+      <div class="fgts-note">
+        <b>FGTS:</b> além do salário líquido, seu empregador deposita à parte, em uma conta vinculada, 8% do salário bruto (aprox. <span id="fgtsVal">R$ 0,00</span>). Esse valor não é descontado do seu salário e não entra na conta do líquido acima.
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <div id="pjTabContent" class="tab-content">
+    <div class="stub">
+      <div class="stub-top">
+        <div class="panel">
+          <h2>Dados do contrato PJ</h2>
+
+          <div class="field">
+            <label for="pjGross">Valor do contrato (bruto mensal)</label>
+            <div class="money-input">
+              <span>R$</span>
+              <input type="number" id="pjGross" min="0" step="0.01" placeholder="0,00" value="5000">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="pjTax">Impostos (Simples Nacional / ISS)</label>
+            <div style="display:flex; gap:8px;">
+              <div class="money-input" style="flex:1;">
+                <span id="pjTaxPrefix">%</span>
+                <input type="number" id="pjTax" min="0" step="0.1" placeholder="0,00" value="6">
+              </div>
+              <div class="stepper" style="flex-shrink:0;">
+                <button type="button" class="pension-mode-btn" id="pjTaxModeValue" data-mode="value" style="width:44px; height:44px; border:none; font-family:'IBM Plex Mono', monospace; font-size:13px; cursor:pointer;">R$</button>
+                <button type="button" class="pension-mode-btn active" id="pjTaxModePercent" data-mode="percent" style="width:44px; height:44px; border:none; border-left:1px solid var(--line); font-family:'IBM Plex Mono', monospace; font-size:13px; cursor:pointer;">%</button>
+              </div>
+            </div>
+            <span style="font-size:12px; color:var(--muted); display:block; margin-top:5px;">No Simples Nacional (Anexo III), a alíquota efetiva costuma ficar entre 6% e 15,5% conforme o faturamento anual.</span>
+          </div>
+
+          <div class="field">
+            <label for="pjInss">INSS (contribuinte individual)</label>
+            <div class="money-input">
+              <span>R$</span>
+              <input type="number" id="pjInss" min="0" step="0.01" placeholder="0,00" value="178.31">
+            </div>
+            <span style="font-size:12px; color:var(--muted); display:block; margin-top:5px;">Base: 11% sobre o salário mínimo (R$ 1.621,00 em 2026) = R$ 178,31/mês — não é 11% sobre o valor do contrato. Se você contribui sobre uma base maior (para ter direito a aposentadoria proporcional ao teto), ajuste aqui.</span>
+          </div>
+
+          <div class="field">
+            <label for="pjAccountant">Contador</label>
+            <div style="display:flex; gap:8px;">
+              <div class="money-input" style="flex:1;">
+                <span id="pjAccountantPrefix">R$</span>
+                <input type="number" id="pjAccountant" min="0" step="0.01" placeholder="0,00" value="200">
+              </div>
+              <div class="stepper" style="flex-shrink:0;">
+                <button type="button" class="pension-mode-btn active" id="pjAccountantModeValue" data-mode="value" style="width:44px; height:44px; border:none; font-family:'IBM Plex Mono', monospace; font-size:13px; cursor:pointer;">R$</button>
+                <button type="button" class="pension-mode-btn" id="pjAccountantModePercent" data-mode="percent" style="width:44px; height:44px; border:none; border-left:1px solid var(--line); font-family:'IBM Plex Mono', monospace; font-size:13px; cursor:pointer;">%</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Reservas e custos extras</h2>
+
+          <div class="field">
+            <label for="pjHealth">Plano de saúde particular</label>
+            <div style="display:flex; gap:8px;">
+              <div class="money-input" style="flex:1;">
+                <span id="pjHealthPrefix">R$</span>
+                <input type="number" id="pjHealth" min="0" step="0.01" placeholder="0,00" value="400">
+              </div>
+              <div class="stepper" style="flex-shrink:0;">
+                <button type="button" class="pension-mode-btn active" id="pjHealthModeValue" data-mode="value" style="width:44px; height:44px; border:none; font-family:'IBM Plex Mono', monospace; font-size:13px; cursor:pointer;">R$</button>
+                <button type="button" class="pension-mode-btn" id="pjHealthModePercent" data-mode="percent" style="width:44px; height:44px; border:none; border-left:1px solid var(--line); font-family:'IBM Plex Mono', monospace; font-size:13px; cursor:pointer;">%</button>
+              </div>
+            </div>
+            <span style="font-size:12px; color:var(--muted); display:block; margin-top:5px;">PJ não tem plano pago pela empresa como no CLT — esse custo normalmente sai do seu bolso.</span>
+          </div>
+
+          <div class="field">
+            <label for="pjReserve">Provisão para meses sem trabalho / férias</label>
+            <div style="display:flex; gap:8px;">
+              <div class="money-input" style="flex:1;">
+                <span id="pjReservePrefix">%</span>
+                <input type="number" id="pjReserve" min="0" step="0.1" placeholder="0,00" value="15">
+              </div>
+              <div class="stepper" style="flex-shrink:0;">
+                <button type="button" class="pension-mode-btn" id="pjReserveModeValue" data-mode="value" style="width:44px; height:44px; border:none; font-family:'IBM Plex Mono', monospace; font-size:13px; cursor:pointer;">R$</button>
+                <button type="button" class="pension-mode-btn active" id="pjReserveModePercent" data-mode="percent" style="width:44px; height:44px; border:none; border-left:1px solid var(--line); font-family:'IBM Plex Mono', monospace; font-size:13px; cursor:pointer;">%</button>
+              </div>
+            </div>
+            <span style="font-size:12px; color:var(--muted); display:block; margin-top:5px;">PJ não tem 13º, férias remuneradas nem estabilidade — reservar uma fatia do bruto todo mês cobre os meses parados.</span>
+          </div>
+
+          <div class="field">
+            <label for="pjOther">Outros custos (equipamentos, coworking, software...)</label>
+            <div class="money-input">
+              <span>R$</span>
+              <input type="number" id="pjOther" min="0" step="0.01" placeholder="0,00" value="0">
+            </div>
+          </div>
+
+          <h2 style="margin-top:28px;">Como funciona</h2>
+          <p style="font-size:13px; color:var(--muted); line-height:1.7; margin-top:0;">
+            O líquido PJ = valor do contrato menos impostos, INSS, contador, plano de saúde, provisão para meses parados e outros custos. Diferente do CLT, nada aqui é automático: se você não guardar a provisão de férias/13º por conta própria, ela simplesmente não existe.
+          </p>
+        </div>
+      </div>
+
+      <div style="padding: 0 32px 28px;">
+        <button class="calc-btn" id="calcPjBtn">Calcular líquido PJ</button>
+      </div>
+
+      <div class="tear"></div>
+
+      <div class="result">
+        <h2>Resultado PJ</h2>
+
+        <div class="line-item">
+          <div class="label">Valor do contrato</div>
+          <div class="value" id="rPjGross">R$ 0,00</div>
+        </div>
+        <div class="line-item deduction">
+          <div class="label">Impostos<small id="pjTaxNote">—</small></div>
+          <div class="value" id="rPjTax">− R$ 0,00</div>
+        </div>
+        <div class="line-item deduction">
+          <div class="label">INSS<small id="pjInssNote">11% do salário mínimo</small></div>
+          <div class="value" id="rPjInss">− R$ 0,00</div>
+        </div>
+        <div class="line-item deduction">
+          <div class="label">Contador<small id="pjAccountantNote">—</small></div>
+          <div class="value" id="rPjAccountant">− R$ 0,00</div>
+        </div>
+        <div class="line-item deduction">
+          <div class="label">Plano de saúde<small id="pjHealthNote">—</small></div>
+          <div class="value" id="rPjHealth">− R$ 0,00</div>
+        </div>
+        <div class="line-item deduction">
+          <div class="label">Provisão meses sem trabalho<small id="pjReserveNote">—</small></div>
+          <div class="value" id="rPjReserve">− R$ 0,00</div>
+        </div>
+        <div class="line-item deduction">
+          <div class="label">Outros custos</div>
+          <div class="value" id="rPjOther">− R$ 0,00</div>
+        </div>
+        <div class="line-item total">
+          <div class="label">Líquido PJ efetivo mensal</div>
+          <div class="value" id="rPjNet">R$ 0,00</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="compare-wrap" id="compareWrap">
+    <div class="compare-head">
+      <h2 style="font-family:'IBM Plex Mono', monospace; font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:0;">Comparativo CLT × PJ</h2>
+    </div>
+    <div class="compare-cols">
+      <div class="compare-col">
+        <div class="compare-col-label">CLT — remuneração total mensal</div>
+        <div class="compare-col-value" id="compareClt">R$ 0,00</div>
+        <div class="compare-col-sub">Líquido + benefícios + provisões de 13º, 1/3 de férias e PLR rateadas por mês</div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-col-label">PJ — líquido efetivo mensal</div>
+        <div class="compare-col-value" id="comparePj">R$ 0,00</div>
+        <div class="compare-col-sub">Contrato menos impostos, INSS, contador, saúde, provisão e outros custos</div>
+      </div>
+    </div>
+    <div class="compare-verdict" id="compareVerdict">Preencha os dois lados para comparar.</div>
+  </div>
+
+  <footer>
+    Cálculo baseado nas tabelas de INSS e IRRF vigentes em 2026. Uso informativo — não substitui a folha de pagamento oficial ou orientação contábil.
+  </footer>
+</div>
+
+<script>
+  const fmt = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+  function calcINSS(salary){
+    const brackets = [
+      { limit: 1621.00, rate: 0.075 },
+      { limit: 2902.84, rate: 0.09 },
+      { limit: 4354.27, rate: 0.12 },
+      { limit: 8475.55, rate: 0.14 },
+    ];
+    const teto = 8475.55;
+    const base = Math.min(salary, teto);
+    let inss = 0, prev = 0;
+    for (const b of brackets){
+      if (base > prev){
+        const taxable = Math.min(base, b.limit) - prev;
+        inss += taxable * b.rate;
+        prev = b.limit;
+      } else break;
+    }
+    return Math.max(0, inss);
+  }
+
+  function calcIRTable(base){
+    if (base <= 2428.80) return 0;
+    if (base <= 2826.65) return base * 0.075 - 182.16;
+    if (base <= 3751.05) return base * 0.15 - 394.16;
+    if (base <= 4664.68) return base * 0.225 - 675.49;
+    return base * 0.275 - 908.73;
+  }
+
+  // Lei 15.270/2025 — redução adicional do IRRF, com base no salário bruto (não na base de cálculo)
+  function calcReducaoLei15270(gross, irCalculado){
+    let reducao = 0;
+    if (gross <= 5000) {
+      reducao = 312.89;
+    } else if (gross <= 7350) {
+      reducao = Math.max(0, 978.62 - 0.133145 * gross);
+    } else {
+      reducao = 0;
+    }
+    return Math.min(reducao, irCalculado);
+  }
+
+  const modes = {
+    pension: 'value', vt: 'value', other: 'value',
+    pjTax: 'percent', pjAccountant: 'value', pjHealth: 'value', pjReserve: 'percent'
+  };
+
+  function calculate(){
+    const gross = parseFloat(document.getElementById('gross').value) || 0;
+    const dependents = parseInt(document.getElementById('dependents').value) || 0;
+
+    const pensionInput = parseFloat(document.getElementById('pension').value) || 0;
+    const pension = modes.pension === 'percent' ? gross * (pensionInput / 100) : pensionInput;
+
+    const vtInput = parseFloat(document.getElementById('vt').value) || 0;
+    const vt = modes.vt === 'percent' ? gross * (vtInput / 100) : vtInput;
+
+    const otherInput = parseFloat(document.getElementById('other').value) || 0;
+    const other = modes.other === 'percent' ? gross * (otherInput / 100) : otherInput;
+
+    const foodBenefit = parseFloat(document.getElementById('foodBenefit').value) || 0;
+    const otherBenefits = parseFloat(document.getElementById('otherBenefits').value) || 0;
+
+    const inss = calcINSS(gross);
+
+    const depDeduction = dependents * 189.59;
+    const legalDeduction = inss + depDeduction;
+    const simplifiedDeduction = 607.20;
+    const usedSimplified = simplifiedDeduction > legalDeduction;
+    const deduction = Math.max(legalDeduction, simplifiedDeduction);
+
+    const irBase = Math.max(0, gross - deduction);
+    const irTabela = Math.max(0, calcIRTable(irBase));
+    const reducao = calcReducaoLei15270(gross, irTabela);
+    const ir = Math.max(0, irTabela - reducao);
+
+    let noteText = usedSimplified
+      ? `Desconto simplificado mensal: ${fmt(simplifiedDeduction)}`
+      : `Deduções legais: INSS (${fmt(inss)}) + dependentes (${fmt(depDeduction)})`;
+    if (reducao > 0){
+      noteText += ` · redução Lei 15.270: −${fmt(reducao)}`;
+    }
+
+    let faixaLabel;
+    if (irBase <= 2428.80) faixaLabel = 'isento (faixa 0%)';
+    else if (irBase <= 2826.65) faixaLabel = 'faixa 7,5%';
+    else if (irBase <= 3751.05) faixaLabel = 'faixa 15%';
+    else if (irBase <= 4664.68) faixaLabel = 'faixa 22,5%';
+    else faixaLabel = 'faixa 27,5%';
+    const deductionLabel = usedSimplified ? 'desconto simplificado' : 'deduções legais';
+    const irBaseNoteText = `Bruto (${fmt(gross)}) − ${deductionLabel} (${fmt(deduction)}) · ${faixaLabel}`;
+
+    const net = gross - inss - ir - pension - vt - other;
+    const fgts = gross * 0.08;
+    const benefits = foodBenefit + otherBenefits;
+    const totalReceived = Math.max(0, net) + benefits;
+
+    // Provisões: não caem na conta todo mês, mas compõem a remuneração real (úteis para comparar com PJ)
+    const monthsWorked = parseInt(document.getElementById('monthsWorked').value) || 12;
+    const decimoTerceiro = (gross * monthsWorked) / 144; // (bruto * meses/12) / 12, rateado por mês
+    const tercoFerias = (gross * monthsWorked) / 432; // 1/3 do salário * meses/12, rateado por mês
+    const plrSalaries = parseFloat(document.getElementById('plrSalaries').value) || 0;
+    const plrMensal = (gross * plrSalaries) / 12;
+    const grandTotal = totalReceived + decimoTerceiro + tercoFerias + plrMensal;
+
+    const pctNote = (mode, input) => mode === 'percent' ? `${input.toFixed(2).replace('.', ',')}% do bruto` : '—';
+
+    document.getElementById('rGross').textContent = fmt(gross);
+    document.getElementById('rInss').textContent = '− ' + fmt(inss);
+    document.getElementById('rIrBase').textContent = fmt(irBase);
+    document.getElementById('irBaseNote').textContent = irBaseNoteText;
+    document.getElementById('rIr').textContent = '− ' + fmt(ir);
+    document.getElementById('rPension').textContent = '− ' + fmt(pension);
+    document.getElementById('pensionNote').textContent = pctNote(modes.pension, pensionInput);
+    document.getElementById('rVt').textContent = '− ' + fmt(vt);
+    document.getElementById('vtNote').textContent = pctNote(modes.vt, vtInput);
+    document.getElementById('rOther').textContent = '− ' + fmt(other);
+    document.getElementById('otherNote').textContent = pctNote(modes.other, otherInput);
+    document.getElementById('rNet').textContent = fmt(Math.max(0, net));
+    document.getElementById('rBenefits').textContent = fmt(benefits);
+    document.getElementById('rTotalReceived').textContent = fmt(totalReceived);
+    document.getElementById('fgtsVal').textContent = fmt(fgts);
+    document.getElementById('irNote').textContent = noteText;
+    document.getElementById('inssEffective').textContent = gross > 0
+      ? `Alíquota efetiva de ${((inss / gross) * 100).toFixed(1)}%`
+      : '—';
+
+    document.getElementById('rDecimo').textContent = fmt(decimoTerceiro);
+    document.getElementById('decimoNote').textContent = `${monthsWorked}/12 avos`;
+    document.getElementById('rFerias').textContent = fmt(tercoFerias);
+    document.getElementById('feriasNote').textContent = `${monthsWorked}/12 avos`;
+    document.getElementById('rPlr').textContent = fmt(plrMensal);
+    document.getElementById('plrNote').textContent = plrSalaries > 0 ? `${plrSalaries.toFixed(1).replace('.', ',')} salário(s)/ano` : 'sem PLR';
+    document.getElementById('rGrandTotal').textContent = fmt(grandTotal);
+
+    const stamp = document.getElementById('stamp');
+    stamp.classList.remove('show');
+    void stamp.offsetWidth;
+    stamp.classList.add('show');
+
+    lastCltTotal = grandTotal;
+    updateCompare();
+  }
+
+  document.getElementById('calcBtn').addEventListener('click', calculate);
+
+  function setMode(field, mode){
+    modes[field] = mode;
+    document.getElementById(field + 'ModeValue').classList.toggle('active', mode === 'value');
+    document.getElementById(field + 'ModePercent').classList.toggle('active', mode === 'percent');
+    document.getElementById(field + 'Prefix').textContent = mode === 'percent' ? '%' : 'R$';
+    document.getElementById(field).step = mode === 'percent' ? '0.1' : '0.01';
+    if (['pjTax', 'pjAccountant', 'pjHealth', 'pjReserve'].includes(field)){
+      calculatePj();
+    } else {
+      calculate();
+    }
+  }
+
+  ['pension', 'vt', 'other', 'pjTax', 'pjAccountant', 'pjHealth', 'pjReserve'].forEach(field => {
+    document.getElementById(field + 'ModeValue').addEventListener('click', () => setMode(field, 'value'));
+    document.getElementById(field + 'ModePercent').addEventListener('click', () => setMode(field, 'percent'));
+  });
+
+  document.getElementById('depUp').addEventListener('click', () => {
+    const el = document.getElementById('dependents');
+    el.value = (parseInt(el.value) || 0) + 1;
+  });
+  document.getElementById('depDown').addEventListener('click', () => {
+    const el = document.getElementById('dependents');
+    el.value = Math.max(0, (parseInt(el.value) || 0) - 1);
+  });
+
+  document.getElementById('monthsWorkedUp').addEventListener('click', () => {
+    const el = document.getElementById('monthsWorked');
+    el.value = Math.min(12, (parseInt(el.value) || 0) + 1);
+  });
+  document.getElementById('monthsWorkedDown').addEventListener('click', () => {
+    const el = document.getElementById('monthsWorked');
+    el.value = Math.max(1, (parseInt(el.value) || 0) - 1);
+  });
+
+  let lastCltTotal = 0;
+  let lastPjNet = 0;
+
+  function calculatePj(){
+    const pjGross = parseFloat(document.getElementById('pjGross').value) || 0;
+
+    const pjTaxInput = parseFloat(document.getElementById('pjTax').value) || 0;
+    const pjTax = modes.pjTax === 'percent' ? pjGross * (pjTaxInput / 100) : pjTaxInput;
+
+    const pjInss = parseFloat(document.getElementById('pjInss').value) || 0;
+
+    const pjAccountantInput = parseFloat(document.getElementById('pjAccountant').value) || 0;
+    const pjAccountant = modes.pjAccountant === 'percent' ? pjGross * (pjAccountantInput / 100) : pjAccountantInput;
+
+    const pjHealthInput = parseFloat(document.getElementById('pjHealth').value) || 0;
+    const pjHealth = modes.pjHealth === 'percent' ? pjGross * (pjHealthInput / 100) : pjHealthInput;
+
+    const pjReserveInput = parseFloat(document.getElementById('pjReserve').value) || 0;
+    const pjReserve = modes.pjReserve === 'percent' ? pjGross * (pjReserveInput / 100) : pjReserveInput;
+
+    const pjOther = parseFloat(document.getElementById('pjOther').value) || 0;
+
+    const pjNet = pjGross - pjTax - pjInss - pjAccountant - pjHealth - pjReserve - pjOther;
+
+    const pctNote = (mode, input) => mode === 'percent' ? `${input.toFixed(2).replace('.', ',')}% do bruto` : '—';
+
+    document.getElementById('rPjGross').textContent = fmt(pjGross);
+    document.getElementById('rPjTax').textContent = '− ' + fmt(pjTax);
+    document.getElementById('pjTaxNote').textContent = pctNote(modes.pjTax, pjTaxInput);
+    document.getElementById('rPjInss').textContent = '− ' + fmt(pjInss);
+    document.getElementById('rPjAccountant').textContent = '− ' + fmt(pjAccountant);
+    document.getElementById('pjAccountantNote').textContent = pctNote(modes.pjAccountant, pjAccountantInput);
+    document.getElementById('rPjHealth').textContent = '− ' + fmt(pjHealth);
+    document.getElementById('pjHealthNote').textContent = pctNote(modes.pjHealth, pjHealthInput);
+    document.getElementById('rPjReserve').textContent = '− ' + fmt(pjReserve);
+    document.getElementById('pjReserveNote').textContent = pctNote(modes.pjReserve, pjReserveInput);
+    document.getElementById('rPjOther').textContent = '− ' + fmt(pjOther);
+    document.getElementById('rPjNet').textContent = fmt(Math.max(0, pjNet));
+
+    lastPjNet = pjNet;
+    updateCompare();
+  }
+
+  document.getElementById('calcPjBtn').addEventListener('click', calculatePj);
+
+  function updateCompare(){
+    document.getElementById('compareClt').textContent = fmt(lastCltTotal);
+    document.getElementById('comparePj').textContent = fmt(lastPjNet);
+    const diff = lastPjNet - lastCltTotal;
+    const verdictEl = document.getElementById('compareVerdict');
+    if (Math.abs(diff) < 1){
+      verdictEl.innerHTML = 'Os dois cenários ficam praticamente empatados no valor mensal.';
+    } else if (diff > 0){
+      verdictEl.innerHTML = `Nesse cenário, o <b>PJ rende ${fmt(diff)} a mais por mês</b> — mas lembre que o CLT tem FGTS, estabilidade e benefícios que o PJ não tem por padrão.`;
+    } else {
+      verdictEl.innerHTML = `Nesse cenário, o <b>CLT rende ${fmt(Math.abs(diff))} a mais por mês</b> — considere se as vantagens do PJ (flexibilidade, possível dedução de custos) compensam a diferença.`;
+    }
+  }
+
+  document.getElementById('tabBtnClt').addEventListener('click', () => {
+    document.getElementById('tabBtnClt').classList.add('active');
+    document.getElementById('tabBtnPj').classList.remove('active');
+    document.getElementById('cltTabContent').classList.add('active');
+    document.getElementById('pjTabContent').classList.remove('active');
+  });
+  document.getElementById('tabBtnPj').addEventListener('click', () => {
+    document.getElementById('tabBtnPj').classList.add('active');
+    document.getElementById('tabBtnClt').classList.remove('active');
+    document.getElementById('pjTabContent').classList.add('active');
+    document.getElementById('cltTabContent').classList.remove('active');
+  });
+
+  calculate();
+  calculatePj();
+</script>
+</body>
+</html>
